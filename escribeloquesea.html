@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>ESCRIBE LO QUE QUIERAS</title>
+
+<style>
+
+body{
+    margin:0;
+    background:#1a0a12;
+    overflow:hidden;
+}
+
+canvas{
+    display:block;
+}
+
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<script>
+
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+
+
+// ---------- crear texto invisible ----------
+
+const off = document.createElement("canvas");
+const offCtx = off.getContext("2d");
+
+off.width = canvas.width;
+off.height = canvas.height;
+
+offCtx.fillStyle = "white";
+offCtx.font = "bold 120px serif";
+offCtx.textAlign = "center";
+
+offCtx.fillText(
+    "Cristian",
+    off.width/2,
+    off.height/2
+);
+
+
+
+const data = offCtx.getImageData(
+    0,0,off.width,off.height
+).data;
+
+
+
+// ---------- puntos ----------
+
+const puntos = [];
+
+for(let y=0;y<off.height;y+=6){
+
+    for(let x=0;x<off.width;x+=6){
+
+        const i = (y*off.width + x)*4;
+
+        if(data[i] > 200){
+
+            puntos.push({
+
+                x:Math.random()*canvas.width,
+                y:Math.random()*canvas.height,
+
+                tx:x,
+                ty:y
+
+            });
+
+        }
+
+    }
+
+}
+
+
+
+// ---------- animación ----------
+
+function animar(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle="#d4af6a";
+
+    for(let p of puntos){
+
+        p.x += (p.tx - p.x)*0.05;
+        p.y += (p.ty - p.y)*0.05;
+
+        ctx.fillRect(p.x,p.y,2,2);
+
+    }
+
+    requestAnimationFrame(animar);
+}
+
+animar();
+
+</script>
+
+</body>
+</html>
