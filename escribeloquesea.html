@@ -5,111 +5,168 @@
 <title>ESCRIBE LO QUE QUIERAS</title>
 
 <style>
-
 body{
     margin:0;
-    background:#1a0a12;
     overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    /* Esto es el color de fondo  */
+    background: linear-gradient(270deg, #0a0a0f, #3a1f4f, #1a0a12);
+    background-size: 600% 600%;
+    animation: fondoAnimado 20s ease infinite;
+}
+
+@keyframes fondoAnimado {
+    0% {background-position:0% 50%;}
+    50% {background-position:100% 50%;}
+    100% {background-position:0% 50%;}
 }
 
 canvas{
     display:block;
 }
 
+#entrada{
+    position:absolute;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:20px;
+    padding:10px;
+    border-radius:8px;
+    border:none;
+    outline:none;
+    text-align:center;
+}
 </style>
 </head>
 <body>
 
+<input id="entrada" type="text" placeholder="Escribe aquí..." />
 <canvas id="c"></canvas>
 
 <script>
-
 const canvas = document.getElementById("c");
 const ctx = canvas.getContext("2d");
 
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
+function ajustarCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
 
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
 
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
 
-// ---------- crear texto invisible ----------
+ajustarCanvas();
+window.addEventListener('resize', () => {
+    ajustarCanvas();
+    generarTexto(document.getElementById('entrada').value || 'GRACIAS POR LA AYUDA KEYLI ❤');
+});
 
+// ---------- crea texto pero no se ve----------
 const off = document.createElement("canvas");
 const offCtx = off.getContext("2d");
 
-off.width = canvas.width;
-off.height = canvas.height;
+function generarTexto(texto){
+    
+    const visualWidth = window.innerWidth;
+    const visualHeight = window.innerHeight;
 
-offCtx.fillStyle = "white";
-offCtx.font = "bold 120px serif";
-offCtx.textAlign = "center";
+    off.width = visualWidth;
+    off.height = visualHeight;
 
-offCtx.fillText(
-    "Cristian",
-    off.width/2,
-    off.height/2
-);
+    offCtx.clearRect(0,0,off.width,off.height);
+
+    offCtx.clearRect(0,0,off.width,off.height);
+    offCtx.fillStyle = "white"; 
+
+    // fuente
+    const fontSize = Math.min(visualWidth/10, 120);
+    offCtx.font = `bold ${fontSize}px serif`;
+    offCtx.textAlign = "center";
+    offCtx.textBaseline = "middle";
+
+    // esto divide el texto
+    const maxWidth = visualWidth - 100;
+    const palabras = texto.split(" ");
+    let linea = "";
+    const lineas = [];
+    
+    for(let palabra of palabras){
+        const prueba = linea + palabra + " ";
+        if(offCtx.measureText(prueba).width > maxWidth){
+            lineas.push(linea);
+            linea = palabra + " ";
+        } else {
+            linea = prueba;
+        }
+    }
+    lineas.push(linea);
 
 
+    const totalAltura = lineas.length * fontSize;
+    const inicioY = off.height/2 - totalAltura/2;
 
-const data = offCtx.getImageData(
-    0,0,off.width,off.height
-).data;
+    lineas.forEach((l,i)=>{
+        offCtx.fillText(l.trim(), off.width/2, inicioY + i*fontSize);
+    });
 
+    const data = offCtx.getImageData(0,0,off.width,off.height).data;
+    puntos.length = 0;
 
+    for(let y=0;y<visualHeight;y+=6){
+        for(let x=0;x<visualWidth;x+=6){
+            const i = (y*off.width + x)*4;
+            if(data[i] > 200){
+                puntos.push({
+                    x: Math.random()*visualWidth,
+                    y: Math.random()*visualHeight,
+                    tx: x,
+                    ty: y
+                });
+            }
+        }
+    }
+}
 
 // ---------- puntos ----------
-
 const puntos = [];
-
-for(let y=0;y<off.height;y+=6){
-
-    for(let x=0;x<off.width;x+=6){
-
-        const i = (y*off.width + x)*4;
-
-        if(data[i] > 200){
-
-            puntos.push({
-
-                x:Math.random()*canvas.width,
-                y:Math.random()*canvas.height,
-
-                tx:x,
-                ty:y
-
-            });
-
-        }
-
-    }
-
-}
-
-
+generarTexto("GRACIAS POR LA AYUDA KEYLI ❤"); // mensaje inicial
 
 // ---------- animación ----------
-
 function animar(){
+    const visualWidth = window.innerWidth;
+    const visualHeight = window.innerHeight;
 
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-
-    ctx.fillStyle="#d4af6a";
-
+    ctx.clearRect(0,0,visualWidth,visualHeight);
+    ctx.fillStyle="#ffffff"; // esto es el color
     for(let p of puntos){
-
         p.x += (p.tx - p.x)*0.05;
         p.y += (p.ty - p.y)*0.05;
-
         ctx.fillRect(p.x,p.y,2,2);
-
     }
-
     requestAnimationFrame(animar);
 }
-
 animar();
 
+// ---------- entrada ----------
+let timer;
+document.getElementById("entrada").addEventListener("input", e=>{
+    clearTimeout(timer);
+    timer = setTimeout(()=>{
+        generarTexto(e.target.value);
+    }, 700);
+});
+
+// ---------- input ----------
+document.getElementById("entrada").value = "GRACIAS POR LA AYUDA KEYLI ❤";
 </script>
 
 </body>
